@@ -1,5 +1,5 @@
 // غيّر رقم الإصدار عند نشر تحديث كبير ليُمسح الكاش القديم
-const V = "tilawati-v8";
+const V = "tilawati-v10";
 const SHELL = ["./", "index.html", "styles.css", "app.js", "manifest.webmanifest",
   "icon.svg", "icon-192.png", "icon-512.png", "quran-data.js"];
 

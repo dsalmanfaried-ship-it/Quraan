@@ -26,8 +26,8 @@ h1{font-size:22px;margin:4px 0 2px;color:var(--brand)}h3{margin:14px 0 6px;font-
 .num{font-size:20px;color:var(--brand);margin:0 4px}
 .res{font-size:18px;font-weight:700;text-align:center;margin-top:8px}
 .streak{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:14px}
-.sel,#q{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:10px;font-family:inherit;font-size:15px}
-#q{width:100%}.mis{margin-top:10px;text-align:center;font-size:14px}
+.sel,#q,#cmq{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:10px;font-family:inherit;font-size:15px}
+#q,#cmq{width:100%}.mis{margin-top:10px;text-align:center;font-size:14px}
 .mw{display:inline-block;margin:2px;padding:2px 10px;border-radius:8px;background:var(--hid);font-family:"Amiri Quran",serif;font-size:22px;color:var(--bad)}
 .tad{background:var(--hid);border-radius:12px;padding:10px 12px;font-size:15px;margin:8px 0}
 .rl{display:inline-block;border:0 solid;border-right-width:4px;background:var(--hid);border-radius:8px;padding:3px 10px;margin:3px;font-size:14px}
@@ -206,3 +206,28 @@ body.errf::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:3
 .tjr{display:grid;grid-template-columns:86px 1fr 44px 26px;gap:8px;align-items:center;margin:8px 0;font-size:14px}
 .tjb{height:9px;border-radius:5px;background:var(--hid);overflow:hidden}.tjb i{display:block;height:100%;border-radius:5px}
 .tjr small{color:var(--mute);text-align:end}
+
+/* ===== v9: الأخطاء الشائعة + وصايا المعلم + سلاسة الاستخدام ===== */
+html{scroll-behavior:smooth}button,.chip,.li{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.cmc{scroll-margin-top:12px}.cmh{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.bdj{font-size:12px;padding:3px 10px;border-radius:999px;border:1px solid currentColor;white-space:nowrap}.bdj.jl{color:var(--bad)}.bdj.kh{color:var(--gold)}
+.cmx{margin:6px 0;line-height:1.9}.cmbad{color:var(--bad);font-weight:700}.cmok{color:var(--ok);font-weight:700}
+.cmay{font-family:"Amiri Quran","Amiri",serif;font-size:26px;line-height:2.3;text-align:center;padding:8px 10px;margin:8px 0 2px;border:1px dashed var(--line);border-radius:12px;background:var(--hid)}
+.cmw{background:color-mix(in srgb,var(--gold) 38%,transparent);border-radius:6px;padding:0 4px;box-shadow:0 0 0 2px color-mix(in srgb,var(--gold) 55%,transparent)}
+.cmp.on,.chip.on{background:var(--brand);color:#fff;border-color:var(--brand)}.cmcats{margin:10px 0 4px}#cmq{margin-top:4px}
+.cmc.hl{animation:cmhl 1.8s ease}@keyframes cmhl{0%,60%{box-shadow:0 0 0 3px var(--gold)}100%{box-shadow:none}}
+.wsy{margin-top:8px;padding:10px 12px;border-right:4px solid var(--gold);background:var(--hid);border-radius:10px;font-size:15px;line-height:1.9}.wsy .dua{display:block;margin-top:4px;color:var(--mute)}
+.w.play{background:color-mix(in srgb,var(--brand) 22%,transparent);border-radius:4px}
+#onb h3{margin:0 0 6px}#onb ol{margin:6px 0 10px;padding-inline-start:20px;line-height:1.9}
+.pghead .sel{padding:2px 8px;font-size:13px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.cmc.hl{animation:none}}
+
+/* ===== v10 ===== */
+.ayr{text-align:start;align-items:flex-start}.ayt{display:block;font-family:"Amiri Quran","Amiri",serif;font-size:18px;line-height:2;white-space:normal;color:var(--ink);margin-top:2px}
+.qo{font-size:16px;padding:10px 18px}.qo.ok{background:var(--ok);color:#fff;border-color:var(--ok)}.qo.bad{background:var(--bad);color:#fff;border-color:var(--bad)}.qo:disabled{opacity:1}
+.mapg{display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:6px}
+.mpt{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:9px 0;font:600 13px inherit;font-family:inherit;cursor:pointer}
+.mpt.l{background:color-mix(in srgb,var(--brand) 20%,var(--card))}.mpt.y{background:color-mix(in srgb,var(--gold) 55%,var(--card))}.mpt.g{background:var(--ok);color:#fff;border-color:var(--ok)}
+.sw{display:inline-block;width:12px;height:12px;border-radius:4px;border:1px solid var(--line);vertical-align:middle;margin-inline-end:4px}
+.sw.l{background:color-mix(in srgb,var(--brand) 20%,var(--card))}.sw.y{background:color-mix(in srgb,var(--gold) 55%,var(--card))}.sw.g{background:var(--ok)}
+.vtd .cmay{font-size:24px}.focus #votd{display:none}
