@@ -128,3 +128,68 @@ section,.tjc,.hint{animation:none}.li:hover{transform:none;box-shadow:none}
 .av{font-size:24px;line-height:1}.ta{margin-top:6px}#tchb.on{background:var(--brand);color:#fff}
 .mt{font:400 32px "Amiri Quran",serif;color:var(--gold)}.bsm{text-align:center;font-size:.8em;color:var(--gold);margin-bottom:10px}
 .mus .w{cursor:default}.pg{justify-content:center;margin-top:12px}
+
+/* v7: علامة حمراء + تصحيح فوري وقت الخطأ */
+.w.miss,.w.wrong{color:var(--bad);background:color-mix(in srgb,var(--bad) 16%,transparent);border-radius:6px}
+.w.miss{text-decoration:underline wavy var(--bad);text-underline-offset:6px}
+.w.wrong{text-decoration:underline dotted var(--bad);text-underline-offset:6px}
+.fix{position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom,0px));max-width:696px;margin:0 auto;z-index:15;border:2px solid var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--card));border-radius:14px;padding:8px 14px 10px;text-align:center;box-shadow:0 12px 30px -10px rgba(0,0,0,.5);animation:in .25s}
+.fix .fxc{position:absolute;top:6px;left:6px;border:0;background:var(--line);color:var(--ink);width:28px;height:28px;border-radius:50%;cursor:pointer}
+.fix .fh{color:var(--bad);font-weight:700}.fix .fh small{font-weight:400;color:var(--mute)}
+.fix .fw{font:400 34px/1.7 "Amiri Quran",serif}
+.fix .fs{color:var(--mute);font-size:14px}
+body.errf::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:30;box-shadow:inset 0 0 0 6px var(--bad),inset 0 0 44px color-mix(in srgb,var(--bad) 45%,transparent);animation:errf .7s ease-out forwards}
+@keyframes errf{from{opacity:1}to{opacity:0}}
+@media (prefers-reduced-motion:reduce){body.errf::after{display:none}}
+.fix .tad{font-size:13px;padding:6px 10px;margin:4px 0}.fix .chip{padding:5px 12px;margin:2px 3px 0}
+
+/* ===== v8: ألوان التجويد على الحرف (زي مصحف التجويد الملوّن) ===== */
+:root{--tj-lz:#7a2318;--tj-mt:#d4301a;--tj-mj:#ee6a2b;--tj-gn:#3a8a1e;--tj-gr:#8f9096;--tj-ql:#2f74c9;--tj-ra:#1d4770}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--tj-lz:#e9877b;--tj-mt:#ff6a4d;--tj-mj:#ff9a5c;--tj-gn:#6fd04a;--tj-gr:#a0a1a8;--tj-ql:#6aaaff;--tj-ra:#8dbdf0}}
+:root[data-theme="dark"]{--tj-lz:#e9877b;--tj-mt:#ff6a4d;--tj-mj:#ff9a5c;--tj-gn:#6fd04a;--tj-gr:#a0a1a8;--tj-ql:#6aaaff;--tj-ra:#8dbdf0}
+.c-lz{color:var(--tj-lz)}.c-mt{color:var(--tj-mt)}.c-mj{color:var(--tj-mj)}.c-gn{color:var(--tj-gn)}.c-gr{color:var(--tj-gr)}.c-ql{color:var(--tj-ql)}.c-ra{color:var(--tj-ra)}
+.w.miss .c,.w.wrong .c{color:inherit}
+.lg{display:inline-flex;align-items:center;gap:6px}.lg i{width:13px;height:13px;border-radius:50%;display:inline-block}
+
+/* ===== v8: شريط التحكم السفلي ===== */
+#v-rec{padding-bottom:110px}
+#dock{position:fixed;left:0;right:0;bottom:var(--navh,58px);z-index:12;display:flex;align-items:center;gap:8px;padding:8px 12px;max-width:720px;margin:0 auto;border-radius:20px 20px 0 0;background:color-mix(in srgb,var(--card) 94%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid var(--line);border-bottom:0;box-shadow:0 -8px 24px -14px rgba(0,0,0,.35)}
+.focus #dock{bottom:0}
+#dock #mic{width:64px;height:64px;border-radius:50%;padding:0;font-size:28px;line-height:1;display:grid;place-items:center;flex:none;background:linear-gradient(135deg,#3fbf6b,#1f9d55);color:#fff;box-shadow:0 6px 16px -6px rgba(31,157,85,.7)}
+#dock #mic.rec{background:var(--bad);box-shadow:0 0 0 0 rgba(208,69,69,.5)}
+#dock #mic:disabled{opacity:.45}
+#dock .dg{display:flex;gap:6px}
+#dock .btn{padding:10px 14px;border-radius:14px;font-size:18px}
+#eyeb.on{background:var(--brand);color:#fff}
+#errb{font-size:16px!important;display:flex;align-items:center;gap:6px}
+#errb b{display:inline-block;min-width:22px;padding:0 6px;border-radius:11px;background:var(--hid);color:var(--ink);font-size:14px;text-align:center}
+#errb.has{background:color-mix(in srgb,var(--bad) 16%,var(--card));color:var(--bad);font-weight:700;box-shadow:inset 0 0 0 1.5px var(--bad)}
+#errb.has b{background:var(--bad);color:#fff}
+.tmr{margin-inline-start:auto;display:flex;align-items:center;gap:6px;padding:8px 12px;border-radius:14px;background:var(--line);font-variant-numeric:tabular-nums;font-size:15px;color:var(--mute)}
+.tmr i{width:10px;height:10px;border-radius:50%;background:var(--mute)}
+.tmr.on{color:var(--ink)}.tmr.on i{background:var(--bad);animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.25}}
+.listening .wave{display:flex}
+.fix{bottom:calc(var(--navh,58px) + 92px)}.focus .fix{bottom:100px}
+
+/* ===== v8: مكان الأخطاء واضح ===== */
+.w[data-e]{position:relative}
+.w[data-e]::before{content:attr(data-e);position:absolute;top:-4px;right:-3px;min-width:19px;height:19px;padding:0 4px;border-radius:10px;background:var(--bad);color:#fff;font:700 12px/19px system-ui,sans-serif;text-align:center;z-index:2;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+.w.miss,.w.wrong{box-shadow:inset 0 -3px 0 var(--bad)}
+.w.pulse{animation:wpulse .6s ease-in-out 4}
+@keyframes wpulse{50%{background:color-mix(in srgb,var(--bad) 45%,transparent);transform:scale(1.08)}}
+.prog{position:relative;height:10px}
+#pbt{position:absolute;inset:0;pointer-events:none;text-decoration:none}
+#pbt s{position:absolute;top:0;bottom:0;width:3px;background:var(--bad);border-radius:2px;box-shadow:0 0 0 1px var(--card);text-decoration:none}
+#stE{cursor:pointer}#stE.has{color:var(--bad);font-weight:700}#stE.has b{color:var(--bad)}
+.erri{display:flex;align-items:center;gap:12px;padding:10px 6px;border-bottom:1px solid var(--line);cursor:pointer}
+.erri .en{flex:none;width:28px;height:28px;border-radius:50%;background:var(--bad);color:#fff;display:grid;place-items:center;font:700 14px system-ui,sans-serif}
+.erri .eb{flex:1;min-width:0}.erri .ew{font:400 30px/1.7 "Amiri Quran",serif}.erri small{color:var(--mute)}
+.erri .tad{margin-top:4px;font-size:13px}
+@media (prefers-reduced-motion:reduce){.w.pulse{animation:none}}
+/* تصغير لوحة التصحيح عشان ما تغطيش النص */
+.fix{padding:6px 12px 8px}
+.fix .fh,.fix .fw,.fix .fs{display:inline-block;vertical-align:middle}
+.fix .fw{font-size:30px;line-height:1.5;margin:0 10px}
+.fix .tad{font-size:12px;padding:4px 10px;margin:2px 0 4px}
+.fix .chip{padding:4px 12px}

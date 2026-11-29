@@ -25,11 +25,11 @@
  <div class="card">
   <div class="seg" id="am"><button data-a="1" class="on">🧠 تعرّف تلقائي</button><button data-a="0">اختيار يدوي</button></div>
   <div class="bar" id="manual" hidden style="margin-top:10px"><select id="sel" class="sel"></select><select id="ay" class="sel"></select></div>
-  <div class="bar ctl" style="margin-top:12px"><button class="btn main" id="mic" disabled>🎙️ ابدأ التلاوة</button><div class="wave"><i></i><i></i><i></i><i></i><i></i></div><button class="btn" id="reset">إعادة</button><button class="btn" id="fsb" title="وضع التركيز" aria-label="وضع التركيز">⛶</button><button class="btn" id="tchb" title="المعلم" aria-label="المعلم">🧑‍🏫</button>
+  <div class="bar ctl" style="margin-top:12px"><div class="wave"><i></i><i></i><i></i><i></i><i></i></div><button class="btn" id="reset">إعادة</button><button class="btn" id="fsb" title="وضع التركيز" aria-label="وضع التركيز">⛶</button><button class="btn" id="tchb" title="المعلم" aria-label="المعلم">🧑‍🏫</button>
    <div class="seg" id="mode"><button data-m="read" class="on">قراءة</button><button data-m="hint">تلميح</button><button data-m="hide">تسميع</button></div></div>
-  <div class="prog"><i id="pb"></i></div>
-  <div class="stats"><span>صحيحة: <b id="sOk">٠</b></span><span>أخطاء: <b id="sMiss">٠</b></span><span>الإجمالي: <b id="sAll">٠</b></span></div>
-  <div class="shd" id="shd" hidden></div><div class="text" id="text"><div class="empty">جارٍ تحميل المصحف…</div></div><div class="hint" id="hint" hidden></div><div class="res" id="res" aria-live="polite"></div><div class="mis" id="mis"></div><div class="msg" id="msg" aria-live="polite"></div>
+  <div class="prog"><i id="pb"></i><u id="pbt"></u></div>
+  <div class="stats"><span>صحيحة: <b id="sOk">٠</b></span><span id="stE" role="button" tabindex="0">أخطاء: <b id="sMiss">٠</b></span><span>الإجمالي: <b id="sAll">٠</b></span></div>
+  <div class="shd" id="shd" hidden></div><div class="text" id="text"><div class="empty">جارٍ تحميل المصحف…</div></div><div class="hint" id="hint" hidden></div><div class="fix" id="fix" hidden aria-live="assertive"></div><div class="res" id="res" aria-live="polite"></div><div class="mis" id="mis"></div><div class="msg" id="msg" aria-live="polite"></div>
  </div>
  <div class="card" id="tchr" hidden><h3 style="margin-top:0">🧑‍🏫 المعلم</h3><div id="tmsgs"></div></div>
  <div class="card" id="player"><h3 style="margin-top:0">🎧 استماع وتكرار</h3>
@@ -38,6 +38,7 @@
   <select id="pcnt" class="sel" aria-label="المدى"><option value="1">آية واحدة</option><option value="3">٣ آيات</option><option value="5">٥ آيات</option><option value="end">حتى نهاية السورة</option></select></div>
   <div class="bar" style="margin-top:10px"><button class="btn" id="pprev" aria-label="السابقة">⏮</button><button class="btn main" id="pplay">▶ استمع</button><button class="btn" id="pnext" aria-label="التالية">⏭</button><span id="pstat" aria-live="polite"></span></div></div>
  <div class="card" id="panel"></div><div class="legend" id="legend"></div>
+ <div id="dock"><button class="btn main" id="mic" disabled aria-label="ابدأ التلاوة">🎙️</button><div class="dg"><button class="btn" id="eyeb" aria-label="وضع التسميع">👁️</button><button class="btn" id="bookb" aria-label="المصحف">📖</button></div><button class="btn" id="errb">أخطاء <b id="errn">٠</b></button><div class="tmr" id="tmr"><i></i><b>٠٠:٠٠</b></div></div>
 </section>
 <section id="v-lib" hidden><input id="q" placeholder="🔍 ابحث عن سورة"><div id="bmk"></div><div id="lib"></div></section>
 <section id="v-mus" hidden><div id="mus"></div></section><section id="v-tj" hidden><div id="tj"></div></section><section id="v-prog" hidden><div id="prog"></div></section>
@@ -50,6 +51,8 @@
  <h3>المعلم</h3><label class="chk"><input type="checkbox" id="tchc"> تفعيل المعلم (ردود بالمصري أثناء التسميع)</label>
  <div class="seg" id="gsel"><button data-g="m">يخاطبني بصيغة المذكر</button><button data-g="f">يخاطبني بصيغة المؤنث</button></div>
  <label class="chk"><input type="checkbox" id="tvc"> المعلم ينطق ملخّص الجلسة</label>
+ <h3>التصحيح وقت الخطأ</h3><label class="chk"><input type="checkbox" id="fixc"> إظهار الكلمة الصحيحة فورًا عند الخطأ</label>
+ <label class="chk"><input type="checkbox" id="vibc"> اهتزاز الجهاز عند الخطأ (أندرويد)</label>
  <button class="btn" id="wipe">مسح كل بياناتي</button></div><div class="card"><h3 style="margin-top:0">عن النص</h3><p class="msg" style="margin:0">نص المصحف من <a href="https://tanzil.net" target="_blank" rel="noopener">مشروع تنزيل (Tanzil)</a> بالرسم العثماني، الإصدار ١٫١، برخصة Creative Commons Attribution 3.0. حقوق النشر © 2007–2026 Tanzil Project. يُنسخ النص كما هو دون تغيير مع ذكر المصدر. يعرض التطبيق الكلمات فقط ويخفي علامات الأحزاب والسجدة وبسملة أوائل السور.</p></div></section>
 </div>
 <nav id="nav"><button data-v="rec" class="on"><span>🎧</span>تلاوة</button><button data-v="lib"><span>📖</span>السور</button><button data-v="tj"><span>🎓</span>التجويد</button><button data-v="prog"><span>📊</span>تقدّمي</button><button data-v="set"><span>⚙️</span>إعدادات</button></nav><div class="sheet" id="sheet" hidden><div class="sh-card"><button class="x" aria-label="إغلاق">✕</button><div id="shc"></div></div></div>
