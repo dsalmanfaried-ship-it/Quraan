@@ -46,7 +46,7 @@ function load(i,keepAy,keepRec){if(!keepRec||i!==cur){hideFix();told={};pend=new
 function start(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
  if(!SR){$("msg").textContent="المتصفح لا يدعم التعرف على الصوت. افتح الرابط في Chrome أو Edge أو Safari.";return}
  if(auto){locked=false;words=[];skipN=0}base=auto?0:base;st=words.map(()=>"");ptr=base;finals="";finBase="";done=false;$("res").textContent="";$("mis").innerHTML="";
- rec=new SR();rec.lang="ar-SA";rec.continuous=true;rec.interimResults=true;
+ rec=new SR();rec.lang=cfg.lang||"ar-EG";rec.continuous=true;rec.interimResults=true;
  rec.onresult=e=>{if(!listening)return;let f="",it="";for(let i=0;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)f+=" "+t;else it+=" "+t}
   finals=(finBase+" "+f).trim();handle((finals+" "+it).trim().split(/\s+/))};
  rec.onerror=e=>{if(e.error==="not-allowed"||e.error==="service-not-allowed"){$("msg").textContent="لازم تسمح للمتصفح باستخدام الميكروفون، وافتح الصفحة في تبويب مستقل.";stop()}
@@ -72,7 +72,7 @@ $("th").onclick=e=>{const b=e.target.closest("button");if(b){cfg.theme=b.dataset
 $("fsr").oninput=e=>{cfg.fs=+e.target.value;applyCfg()};$("gr").oninput=e=>{cfg.goal=+e.target.value;applyCfg()};$("tjc").onchange=e=>{cfg.tj=e.target.checked;applyCfg()};
 let wp=0;$("wipe").onclick=()=>{if(!wp){wp=1;$("wipe").textContent="اضغط مرة أخرى للتأكيد";return}
  stats={days:{},total:0};best={};weak={};rev={};hist=[];bm=[];ayw={};delete cfg.last;
- ["tilawati-stats","tilawati-best","tilawati-weak","tilawati-rev","tilawati-hist","tilawati-bm","tilawati-ayw"].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});sv("tilawati-cfg",cfg);wp=0;$("wipe").textContent="تم المسح ✓";showStreak();renderDue();renderBmk()};
+ ["tilawati-stats","tilawati-best","tilawati-weak","tilawati-rev","tilawati-hist","tilawati-bm","tilawati-ayw","tilawati-tjw","tilawati-vox"].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});sv("tilawati-cfg",cfg);wp=0;tjw={};vox={};syncVox();$("wipe").textContent="تم المسح ✓";showStreak();renderDue();renderBmk()};
 // ===== v3: كل السور، مساعد التجويد، واجهة =====
 const NAMES="الفاتحة البقرة آل_عمران النساء المائدة الأنعام الأعراف الأنفال التوبة يونس هود يوسف الرعد إبراهيم الحجر النحل الإسراء الكهف مريم طه الأنبياء الحج المؤمنون النور الفرقان الشعراء النمل القصص العنكبوت الروم لقمان السجدة الأحزاب سبأ فاطر يس الصافات ص الزمر غافر فصلت الشورى الزخرف الدخان الجاثية الأحقاف محمد الفتح الحجرات ق الذاريات الطور النجم القمر الرحمن الواقعة الحديد المجادلة الحشر الممتحنة الصف الجمعة المنافقون التغابن الطلاق التحريم الملك القلم الحاقة المعارج نوح الجن المزمل المدثر القيامة الإنسان المرسلات النبأ النازعات عبس التكوير الانفطار المطففين الانشقاق البروج الطارق الأعلى الغاشية الفجر البلد الشمس الليل الضحى الشرح التين العلق القدر البينة الزلزلة العاديات القارعة التكاثر العصر الهمزة الفيل قريش الماعون الكوثر الكافرون النصر المسد الإخلاص الفلق الناس".split(" ").map(s=>s.replace("_"," "));
 const RD={
@@ -133,7 +133,7 @@ let rawHeard={};const hw=n=>rawHeard[n]||n;
 function handle(rw){rawHeard={};rw.forEach(w=>{const n=norm(w);if(n)rawHeard[n]=w});rw=rw.map(norm).filter(Boolean);lastRw=rw;
  if(auto&&(!locked||rw.length-skipN<=24)){const d=detect(rw);
   if(!d&&!locked){$("msg").textContent=rw.length<3?"أنا أسمعك…":"جارٍ التعرّف على السورة…";return}
-  if(d&&(!locked||(d.p!==lockP&&d.sc>lockSc+.7))){const g=G[d.p],k=finals;load(g.s,false,true);finals=k;locked=true;base=g.i;ptr=base;skipN=d.lead;lockSc=d.sc;lockP=d.p;foundUntil=Date.now()+1100;if(cfg.teacher)say(`تمام، دي سورة ${S[g.s].n} من آية ${AR(g.a+1)}. ${gm("كمّل","كمّلي")} وأنا سامعك.`);
+  if(d&&(!locked||(d.p!==lockP&&d.sc>lockSc+.7))){const g=G[d.p],k=finals;load(g.s,false,true);finals=k;locked=true;base=g.i;ptr=base;skipN=d.lead;lockSc=d.sc;lockP=d.p;foundUntil=Date.now()+1100;if(cfg.teacher)say(`تعرّفتُ على السورة: ${S[g.s].n}، من الآية ${AR(g.a+1)}. ${gm("تابع","تابعي")} وأنا أسمعك.`);
    $("msg").innerHTML=`✅ ${S[g.s].n} – الآية ${AR(g.a+1)} <button class="lk" id="wrong">ليست هذه؟</button>`}}
  align(rw.slice(skipN));tlive()}
 $("mic").onclick=()=>{if(listening){endSession();draw()}else{ban.clear();start()}};
@@ -169,9 +169,9 @@ function draw(){const T=$("text"),sh=$("shd");
  let lo=0,hi=words.length-1;
  if(words.length>120){const a=words[Math.min(ptr,words.length-1)].a;lo=-1;hi=0;words.forEach((w,i)=>{if(lo<0&&w.a>=a-1)lo=i;if(w.a<=a+3)hi=i})}
  let h=lo>0?'<div class="more">⋯</div>':"",last=-1;const eL=errList(),eN={};eL.forEach((x,k)=>eN[x]=k+1);
- for(let i=lo;i<=hi;i++){const w=words[i];if(w.a!==last&&last>=0)h+=numH(last)+" ";last=w.a;
+ const ca=words.length?words[Math.min(ptr,words.length-1)].a:-1;for(let i=lo;i<=hi;i++){const w=words[i];if(w.a!==last&&last>=0)h+=numH(last)+" ";last=w.a;
   const c=mode==="hint"&&!st[i]?fl(w.t)+'<span class="rest">'+w.t.slice(fl(w.t).length)+"</span>":(cfg.tj?(w.h||(w.h=tjHtml(w.t,w.nx,w.pv,w.f))):w.t);
-  h+=`<span class="w ${st[i]} ${st[i]&&prev[i]!==st[i]?"fx":""} ${i===ptr&&listening?"cur":""} ${w.a===playAyah&&pl&&pl.s===cur?"play":""}" data-i="${i}"${eN[i]?` data-e="${AR(eN[i])}"`:""}>${c}</span> `}
+  h+=`<span class="w ${st[i]} ${st[i]&&prev[i]!==st[i]?"fx":""} ${i===ptr&&listening?"cur":""} ${listening&&w.a===ca?"ca":""} ${w.a===playAyah&&pl&&pl.s===cur?"play":""}" data-i="${i}"${eN[i]?` data-e="${AR(eN[i])}"`:""}>${c}</span> `}
  h+=numH(last)+(hi<words.length-1?'<div class="more">⋯</div>':"");
  T.innerHTML=h;T.className="text"+(mode==="hide"?" hide":mode==="hint"?" hint1":"")+(cfg.tj?" tjon":"")+(Date.now()<foundUntil?" found":"");T.style.fontSize=cfg.fs+"px";prev=st.slice();
  const n=words.length-base;$("sOk").textContent=AR(st.filter(x=>x==="ok").length);$("sMiss").textContent=AR(st.filter(x=>x==="miss"||x==="wrong").length);$("sAll").textContent=AR(n);
@@ -186,7 +186,7 @@ function endSession(){if(done)return;done=true;stop();hideFix();const at=ptr-bas
  $("res").textContent=full&&acc===100?`ما شاء الله! تلاوة كاملة بدقة ${AR(acc)}٪ 🌟`:`${full?"انتهت التلاوة":"توقفت"} – الدقة ${AR(acc)}٪`;
  if(full&&ay<0&&base===0&&(best[nm]==null||acc>best[nm])){best[nm]=acc;sv("tilawati-best",best)}
  $("mis").innerHTML=bad.length?"<div>كلمات تحتاج مراجعة:</div>"+bad.map(i=>`<span class="mw">${words[i].t}${st[i]==="wrong"?`<small>سُمع: ${hw(heard[i])}</small>`:""}</span>`).join(""):"";
- showStreak();renderDue();tEnd(acc,full,bad)}
+ const tjs=tjRecord(at);showStreak();renderDue();tEnd(acc,full,bad,tjs)}
 function goManual(i,a){auto=false;[...$("am").children].forEach(x=>x.classList.toggle("on",x.dataset.a==="0"));$("manual").hidden=false;locked=false;ay=a;load(i,a>=0);show("rec")}
 function startFrom(s,a){goManual(s,-1);const i=words.findIndex(w=>w.a===a);base=ptr=Math.max(0,i);st=words.map(()=>"");draw()}
 function renderDue(){const t=today(),it=Object.entries(rev).filter(([k,v])=>v.d<=t).slice(0,6);
@@ -203,7 +203,7 @@ function renderProg(){const g=cfg.goal,t=stats.days[today()]||0,cells=[];
  for(let i=34;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const v=stats.days[dk(d)]||0;cells.push(`<i class="hm l${v?v<g/2?1:v<g?2:v<g*2?3:4:0}" title="${dk(d)}: ${v}"></i>`)}
  const W=Object.entries(weak).sort((a,b)=>b[1]-a[1]).slice(0,10),A=Object.entries(ayw).sort((a,b)=>b[1]-a[1]).slice(0,6),sn=streakN(),done2=Object.keys(best).length;
  const B=[["أول تلاوة",stats.total>0],["٧ أيام متواصلة",sn>=7],["١٠٠٠ كلمة",stats.total>=1000],["١٠ آلاف كلمة",stats.total>=1e4],["أول سورة كاملة",done2>=1],["٥ سور كاملة",done2>=5],["دقة ١٠٠٪",Object.values(best).includes(100)]];
- $("prog").innerHTML=`<div class="card"><div class="kpis"><div><b>${AR(sn)}</b>🔥 يوم متواصل</div><div><b>${AR(stats.total)}</b>كلمة إجمالًا</div><div><b>${AR(done2)}</b>سور مكتملة</div></div>
+ $("prog").innerHTML=followUp()+`<div class="card"><div class="kpis"><div><b>${AR(sn)}</b>🔥 يوم متواصل</div><div><b>${AR(stats.total)}</b>كلمة إجمالًا</div><div><b>${AR(done2)}</b>سور مكتملة</div></div>
  <h3>هدف اليوم</h3><div class="prog"><i style="width:${Math.min(100,t/g*100)}%"></i></div><div class="msg" style="margin:0">${AR(t)} / ${AR(g)} كلمة</div></div>
  <div class="card"><h3 style="margin-top:0">آخر ٣٥ يومًا</h3><div class="heat">${cells.join("")}</div></div>
  <div class="card"><h3 style="margin-top:0">الإنجازات</h3>${B.map(b=>`<span class="bdg${b[1]?" on":""}">${b[1]?"🏅":"🔒"} ${b[0]}</span>`).join("")}</div>
@@ -239,7 +239,7 @@ function rules(t,nx){t=t.replace(/[\u06D6-\u06DC]+$/,"");const r=[],D="\u064B-\u
   let l="مدّ";if(/^[يه]\u064E?\u0640?\u0670\u0653/.test(t))l="مدّ منفصل";else if(!c){if(nx&&/^[ءأإؤئ]/.test(nx.replace(/^ٱ/,"")))l="مدّ منفصل"}
   else if(/[ءأإؤئ]/.test(c))l="مدّ متصل";else if(/[\u0651\u0652]/.test(dc))l="مدّ لازم";r.push(["m",l])}
  if(/[نم]\u0651/.test(t))r.push(["g","غنّة"]);
- if(nx&&(/[\u064B-\u064D][\u06E2\u06ED]?[اى]?$/.test(t)||/ن\u0652?$/.test(t))){const c=fc(nx);
+ if(nx&&(/[\u064B-\u064D][\u06E2\u06ED]?[اى]?$/.test(t)||/ن[\u0652\u06E2]?$/.test(t))){const c=fc(nx);
   const k="يمنو".includes(c)?["i","إدغام بغنة"]:"لر".includes(c)?["i","إدغام بلا غنة"]:c==="ب"?["b","إقلاب"]:"ءأإهعحغخ".includes(c)?["z","إظهار"]:["k","إخفاء"];
   r.push([k[0],k[1]+" ("+c+")"])}
  if(nx&&/م\u0652?$/.test(t)&&t.length>1){const c=fc(nx);r.push(["s",c==="ب"?"إخفاء شفوي":c==="م"?"إدغام مثلين صغير":"إظهار شفوي"])}
@@ -247,7 +247,7 @@ function rules(t,nx){t=t.replace(/[\u06D6-\u06DC]+$/,"");const r=[],D="\u064B-\u
 // ===== تلوين التجويد على مستوى الحرف (زي مصحف التجويد الملوّن) =====
 const TJM="\u064B-\u065F\u0670\u06D6-\u06ED\u0640",TJR=new RegExp("[^"+TJM+"]["+TJM+"]*","g"),TJS=/\u0652/,TJV=/[\u064B-\u0650\u0656\u0657\u0670]/,
  tjFc=x=>(x||"").replace(new RegExp("["+TJM+"ٱ]","g"),"")[0]||"",
- nsEnd=w=>{const c=(w||"").replace(/[\u06D6-\u06DC]+$/,"");return !!c&&(/[\u064B-\u064D][\u06E2\u06ED]?[اى]?$/.test(c)||/ن\u0652?$/.test(c))};
+ nsEnd=w=>{const c=(w||"").replace(/[\u06D6-\u06DC]+$/,"");return !!c&&(/[\u064B-\u064D][\u06E2\u06ED]?[اى]?$/.test(c)||/ن[\u0652\u06E2]?$/.test(c))};
 function tjHtml(t,nx,pv,first){
  const cs=t.match(TJR);if(!cs)return t;
  const n=cs.length,L=cs.map(c=>({b:c[0],m:c.slice(1)})),cls=new Array(n).fill(""),stop=!nx,tc=t.replace(/[\u06D6-\u06DC]+$/,"");
@@ -283,24 +283,26 @@ function tjHtml(t,nx,pv,first){
  let o="",run="";L.forEach((x,k)=>{const c=x.b+x.m;if(cls[k]){o+=run+`<span class="c c-${cls[k]}">${c}</span>`;run=""}else run+=c});return o+run}
 // ---- تسميع أدق: صرامة قابلة للضبط + حساب مستقل للأخطاء
 cfg.sx=cfg.sx==null?1:cfg.sx;
+let vox=ld("tilawati-vox",{});
+const sm=(r,n)=>same(r,n)||(vox[n]&&vox[n].includes(r));
 function comp(rw){const st2=words.map(()=>""),hd={};let p=base,lost=[];const len=cfg.sx===2,skip=k=>{st2[k]=len&&words[k].n.length<=2?"ok":"miss"};
  for(let x=0;x<rw.length&&p<words.length;x++){const r=rw[x];let f=-1,s0=0,adv=0;const hi=Math.min(p+4,words.length-1);
   for(let j=p;j<=hi&&f<0;j++){const w=words[j],nx=words[j+1];
-   if(same(r,w.n)){f=j;s0=j}
+   if(sm(r,w.n)){f=j;s0=j}
    else if(x+1<rw.length&&same(r+rw[x+1],w.n)){f=j;s0=j;adv=1}
    else if(nx&&same(r,w.n+nx.n)){f=j+1;s0=j}}
   if(f>=0){for(let k=p;k<s0;k++)skip(k);for(let k=s0;k<=f;k++)st2[k]="ok";p=f+1;x+=adv;lost=[]}
-  else if(x+1<rw.length&&words[p+1]&&same(rw[x+1],words[p+1].n)){st2[p]="wrong";hd[p]=r;p++;lost=[]}
+  else if(x+1<rw.length&&words[p+1]&&sm(rw[x+1],words[p+1].n)){st2[p]="wrong";hd[p]=r;p++;lost=[]}
   else{lost.push(r);if(lost.length>=3){const a=lost.slice(-2);
    for(let j=p+5;j<Math.min(p+60,words.length-1);j++)if(same(a[0],words[j].n)&&same(a[1],words[j+1].n)){for(let k=p;k<j;k++)skip(k);st2[j]=st2[j+1]="ok";p=j+2;lost=[];break}}}}
  return{st:st2,ptr:p,heard:hd}}
 function align(rw){const o=comp(rw);st=o.st;ptr=o.ptr;heard=o.heard;draw();if(ptr>=words.length)endSession()}
 // ---- المعلم (ردود بالمصري)
 const pick=a=>a[Math.floor(Math.random()*a.length)],gm=(m,f)=>cfg.g==="f"?f:m;
-let tmsg=[],told={},tOk=0,tErr=0,sheetS=0,pend=new Set(),fixI=-1,fixT=0;
-const tip=w=>w.r.length?` وخد بالك من حكم ${RD[w.r[0][0]].n}: ${RD[w.r[0][0]].t}`:"";
+let tjw=ld("tilawati-tjw",{}),tmsg=[],told={},tOk=0,tErr=0,sheetS=0,pend=new Set(),fixI=-1,fixT=0;
+const tip=w=>w.r.length?` ${gm("وانتبه","وانتبهي")} إلى حكم ${RD[w.r[0][0]].n}: ${RD[w.r[0][0]].t}`:"";
 function renderT(){const T=$("tchr");T.hidden=!cfg.teacher;if(!cfg.teacher)return;
- const m=tmsg.length?tmsg:[{t:`أنا المعلم بتاعك. ${gm("اضغط","اضغطي")} «ابدأ التلاوة» وأنا هسمعك وأصحّحلك.`}];
+ const m=tmsg.length?tmsg:[{t:`أنا معلّمك في التلاوة. ${gm("اضغط على زر الميكروفون وابدأ التلاوة","اضغطي على زر الميكروفون وابدئي التلاوة")}، وسأتابعك وأصحّح لك.`}];
  $("tmsgs").innerHTML=m.map(x=>`<div class="tb"><span class="av">🧑‍🏫</span><div>${x.t}${x.acts?`<div class="ta">${x.acts.map(a=>`<button class="chip" data-act="${a[0]}" data-a="${a[1]}">${a[2]}</button>`).join("")}</div>`:""}</div></div>`).join("");
  const b=$("tmsgs");b.scrollTop=b.scrollHeight}
 function say(t,acts){tmsg.push({t,acts});if(tmsg.length>7)tmsg.shift();renderT()}
@@ -309,14 +311,14 @@ const vib=p=>{if(cfg.vib!==false&&navigator.vibrate){try{navigator.vibrate(p)}ca
 function flashErr(){const b=document.body;b.classList.remove("errf");void b.offsetWidth;b.classList.add("errf")}
 function hideFix(){clearTimeout(fixT);fixI=-1;const F=$("fix");if(F)F.hidden=true}
 function showFix(i,more){const w=words[i];if(!w||cfg.fix===false)return;fixI=i;const r=w.r[0],d=r&&RD[r[0]];
- $("fix").innerHTML=`<button class="fxc" aria-label="إغلاق">✕</button><div class="fh">${st[i]==="wrong"?"❌ قلتها غلط":"❌ فاتتك كلمة"}${more?` <small>(+${AR(more)} غيرها)</small>`:""}</div><div class="fw">${w.t}</div>${st[i]==="wrong"&&heard[i]?`<div class="fs">سمعتك: ${hw(heard[i])}</div>`:""}${d?`<div class="tad" style="border-right:4px solid ${LG[r[0]][1]}">🎯 ${d.n}: ${d.t}</div>`:""}<div class="ta"><button class="chip" data-act="hear" data-a="${w.a}">🔊 اسمع الآية</button><button class="chip" data-act="redo" data-a="${w.a}">🔁 راجعها</button></div>`;
+ $("fix").innerHTML=`<button class="fxc" aria-label="إغلاق">✕</button><div class="fh">${st[i]==="wrong"?"❌ قلتها غلط":"❌ فاتتك كلمة"}${more?` <small>(+${AR(more)} غيرها)</small>`:""}</div><div class="fw">${w.t}</div>${st[i]==="wrong"&&heard[i]?`<div class="fs">سمعتك: ${hw(heard[i])}</div>`:""}${d?`<div class="tad" style="border-right:4px solid ${LG[r[0]][1]}">🎯 ${d.n}: ${d.t}</div>`:""}<div class="ta">${st[i]==="wrong"&&heard[i]?`<button class="chip" data-act="vox" data-a="${i}">✔ نطقتها صحيحة</button>`:""}<button class="chip" data-act="hear" data-a="${w.a}">🔊 اسمع الآية</button><button class="chip" data-act="redo" data-a="${w.a}">🔁 راجعها</button></div>`;
  $("fix").hidden=false;clearTimeout(fixT);fixT=setTimeout(hideFix,12000)}
 function alertErr(nw){const i=nw[0],w=words[i];
  flashErr();vib(nw.length>1?[250,80,250]:[150,70,150]);showFix(i,nw.length-1);
  if(!cfg.teacher)return;
- if(nw.length>1)say(pick([`غلطت في ${AR(nw.length)} كلمات ورا بعض، ${gm("ركّز","ركّزي")} وهراجعهم معاك في الآخر.`,`فيه كذا كلمة اتلخبطت، ولا يهمك، ${gm("كمّل","كمّلي")} وهنظبطهم بعدين.`]));
- else{const t=st[i]==="wrong"?pick([`استنى بس! «${w.t}» قلتها «${hw(heard[i])}». ${gm("ركّز","ركّزي")} فيها.`,`لأ لأ، «${w.t}» مش كده. ${gm("قولها","قوليها")} تاني.`,`قريب أوي! بس «${w.t}» طلعت «${hw(heard[i])}»، ${gm("اسمعها","اسمعيها")} كويس وكرّرها.`])
-   :pick([`فاتتك كلمة «${w.t}»، ${gm("ارجع","ارجعي")} لها شوية.`,`نسيت «${w.t}»، مفيش مشكلة، ${gm("كمّل","كمّلي")} وهنراجعها.`,`كلمة «${w.t}» وقعت منك، ${gm("خد","خدي")} بالك.`]);
+ if(nw.length>1)say(pick([`${gm("أخطأتَ","أخطأتِ")} في ${AR(nw.length)} كلمات متتالية. ${gm("تمهّل","تمهّلي")}، وسأعرضها عليك في النهاية للمراجعة.`,`${gm("تعثّرتَ","تعثّرتِ")} في عدة كلمات. لا بأس، ${gm("تابع","تابعي")} وسنراجعها معًا بعد الانتهاء.`]));
+ else{const t=st[i]==="wrong"?pick([`انتبه: «${w.t}» نُطقت «${hw(heard[i])}». ${gm("أعدها","أعيديها")} بتأنٍّ.`.replace("انتبه:",gm("انتبه:","انتبهي:")),`ليست هذه الكلمة، والصواب «${w.t}». ${gm("أعدها","أعيديها")} من فضلك.`,`قريب جدًا! لكنّ الصواب «${w.t}» لا «${hw(heard[i])}». ${gm("استمع","استمعي")} إليها جيدًا ثم ${gm("كرّرها","كرّريها")}.`])
+   :pick([`فاتتك كلمة «${w.t}». ${gm("ارجع","ارجعي")} إليها وأعدها.`.replace("وأعدها",gm("وأعدها","وأعيديها")),`${gm("نسيتَ","نسيتِ")} كلمة «${w.t}». لا بأس، ${gm("تابع","تابعي")} وسنراجعها بعد قليل.`,`سقطت منك كلمة «${w.t}». ${gm("انتبه","انتبهي")} إليها في المرة القادمة.`]);
   say(t+tip(w),[["hear",w.a,"🔊 اسمع الآية"],["redo",w.a,"🔁 راجعها"]])}}
 // الخطأ يُؤكَّد لما يظهر في قراءتين متتاليتين لنتيجة التعرّف (يمنع الإنذار الكاذب من النتائج المؤقتة)
 function tlive(){if(!listening||!words.length)return;
@@ -324,18 +326,51 @@ function tlive(){if(!listening||!words.length)return;
  const nw=cand.filter(i=>pend.has(i));pend=new Set(cand);
  const okN=st.filter(x=>x==="ok").length;
  if(nw.length){nw.forEach(i=>told[i]=1);tErr=okN;alertErr(nw)}
- else if(cfg.teacher&&okN-tOk>=20&&okN-tErr>=20){tOk=okN;say(pick(["عاش! "+gm("كمّل","كمّلي")+" كده.","برافو، ماشي زي الفل 👏","إيه الحلاوة دي! ربنا يفتح عليك.","تمام أوي، كمّل على نفس الوتيرة."]))}
+ else if(cfg.teacher&&okN-tOk>=20&&okN-tErr>=20){tOk=okN;say(pick([gm("أحسنتَ!","أحسنتِ!")+" "+gm("تابع","تابعي")+" على هذا النحو.","ما شاء الله، تلاوة متقنة 👏","ممتاز! بارك الله فيك.",gm("رائع، استمر","رائع، استمري")+" على هذا المستوى."]))}
  if(fixI>=0&&st[fixI]==="ok")hideFix()}
-function tEnd(acc,full,bad){if(!cfg.teacher)return;const ays=[...new Set(bad.map(i=>words[i].a))];let t;
- if(acc>=98)t=pick(["ما شاء الله عليك! تسميع زي الفل من غير غلطة 🌟","الله ينور! ده تسميع نضيف أوي، كمّل على كده."]);
- else if(acc>=90)t=pick([`حلو أوي! دقتك ${AR(acc)}٪ ومفضلش غير تظبيط بسيط.`,`شاطر! قريب من الإتقان، ${gm("راجع","راجعي")} الكلمات اللي غلطت فيها وهتبقى تمام.`]);
- else if(acc>=70)t=pick([`كويس، دقتك ${AR(acc)}٪. الحفظ محتاج مراجعة شوية على الآيات اللي غلطت فيها.`,`ماشي الحال، بس لسه محتاج تثبيت. ${gm("اسمع","اسمعي")} الآيات دي من القارئ وكرّرها كام مرة.`]);
- else t=pick([`ولا يهمك، الحفظ بياخد وقت وصبر. ${gm("ابدأ","ابدأي")} آية آية و${gm("اسمعها","اسمعيها")} من القارئ وكرّرها معاه.`,`مش مشكلة خالص، دي بداية. ${gm("خد","خدي")} الآيات واحدة واحدة ونثبتها سوا.`]);
- const msg=t+(ays.length?` الآيات اللي محتاجة مراجعة: ${ays.slice(0,5).map(a=>AR(a+1)).join("، ")}.`:"");
+// تسجيل أخطاء التجويد لكل حكم (للمتابعة والتوجيه)
+function tjRecord(at){const ss={};
+ for(let i=base;i<base+at&&i<words.length;i++){const w=words[i],v=st[i];if(!w.r.length||!v)continue;const e=(v==="miss"||v==="wrong")?1:0;
+  w.r.forEach(x=>{const k=x[0],a=ss[k]=ss[k]||{o:0,e:0},g=tjw[k]=tjw[k]||{o:0,e:0};if(e){a.e++;g.e++}else{a.o++;g.o++}})}
+ sv("tilawati-tjw",tjw);return ss}
+const dayTxt=d=>d===1?"يوم واحد":AR(d)+(d<=10?" أيام":" يومًا");
+function tEnd(acc,full,bad,tjs){if(!cfg.teacher)return;const ays=[...new Set(bad.map(i=>words[i].a))],nm=S[cur].n;let t;
+ if(acc>=98)t=pick(["ما شاء الله! تلاوة متقنة خالية من الأخطاء 🌟","بارك الله فيك! تسميع نظيف، "+gm("واصل","واصلي")+" على هذا المستوى."]);
+ else if(acc>=90)t=pick([`أحسنت! دقتك ${AR(acc)}٪، وبقيت لمسات بسيطة للإتقان.`.replace("أحسنت!",gm("أحسنتَ!","أحسنتِ!")),`مستوى طيب جدًا، أنت قريب من الإتقان. ${gm("راجع","راجعي")} الكلمات التي أخطأت فيها وستصل بإذن الله.`.replace("أنت قريب",gm("أنت قريب","أنتِ قريبة"))]);
+ else if(acc>=70)t=pick([`جيد، دقتك ${AR(acc)}٪. ${gm("تحتاج","تحتاجين")} إلى مراجعة الآيات التي أخطأت فيها حتى يثبت الحفظ.`,`المستوى مقبول، لكنه يحتاج إلى تثبيت. ${gm("استمع","استمعي")} إلى القارئ ثم ${gm("كرّر","كرّري")} هذه الآيات عدة مرات.`]);
+ else t=pick([`لا بأس، الحفظ يحتاج إلى صبر وتدرّج. ${gm("ابدأ","ابدئي")} آية آية، و${gm("استمع","استمعي")} إلى القارئ ثم ${gm("كرّر","كرّري")} معه.`,`هذه بداية طيبة. ${gm("خذ","خذي")} الآيات واحدة واحدة حتى تثبت، وبعدها اجمعها.`]);
+ const prev=hist.slice(1).find(h=>h.s===cur),dl=prev?acc-prev.acc:0;
+ let x="";if(dl>0)x+=` دقتك أعلى من جلستك السابقة في هذه السورة بمقدار ${AR(dl)}٪.`;else if(dl<0)x+=` دقتك أقل من جلستك السابقة في هذه السورة بمقدار ${AR(-dl)}٪، فلا تتوقف عن المراجعة.`;
+ const tk=Object.entries(tjs||{}).filter(([k,v])=>v.e>0).sort((a,b)=>b[1].e-a[1].e)[0];
+ if(tk)x+=` ومن أحكام التجويد، أكثر ما ${gm("احتجتَ","احتجتِ")} إلى مراجعته: ${RD[tk[0]].n}. ${RD[tk[0]].t}`;
+ const ays2=ays.length?` الآيات التي تحتاج إلى مراجعة: ${ays.slice(0,5).map(a=>AR(a+1)).join("، ")}.`:"";
+ const rk=nm+"|"+(ay>=0?ay:-1),rv=rev[rk],nx=rv?` موعد مراجعتها القادم بعد ${dayTxt([1,3,7,14,30][rv.b])}.`:"";
  const acts=ays.slice(0,2).flatMap(a=>[["hear",a,`🔊 آية ${AR(a+1)}`],["redo",a,`🔁 راجع آية ${AR(a+1)}`]]);
- say(msg,acts.length?acts:null);
- if(cfg.tv&&window.speechSynthesis){try{const u=new SpeechSynthesisUtterance(t.replace(/[«»]/g,""));u.lang="ar-EG";speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}}
+ say(t+x+ays2+nx,acts.length?acts:null);
+ if(cfg.tv&&window.speechSynthesis){try{const u=new SpeechSynthesisUtterance((t+x).replace(/[«»]/g,""));u.lang="ar-SA";speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}}
+// ===== متابعة المعلم: خطة اليوم + تقرير الأسبوع + دقة أحكام التجويد =====
+function followUp(){const t=today(),ds=n=>{const d=new Date();d.setDate(d.getDate()-n);return dk(d)};
+ let w1=0,w0=0;for(let i=0;i<7;i++){w1+=stats.days[ds(i)]||0;w0+=stats.days[ds(i+7)]||0}
+ const wk=hist.filter(h=>h.d>=ds(6)),avg=wk.length?Math.round(wk.reduce((a,h)=>a+h.acc,0)/wk.length):null;
+ const due=Object.keys(rev).filter(k=>rev[k].d<=t),td=stats.days[t]||0,rem=Math.max(0,cfg.goal-td);
+ const rows=Object.entries(tjw).filter(([k,v])=>RD[k]&&v.o+v.e>=3).map(([k,v])=>[k,Math.round(v.o/(v.o+v.e)*100),v.o+v.e]).sort((a,b)=>a[1]-b[1]);
+ const L=[];
+ if(due.length)L.push(`📚 لديك ${AR(due.length)} ${due.length===1?"مراجعة مستحقة":"مراجعات مستحقة"} اليوم.`);
+ if(cfg.last&&S[cfg.last.s])L.push(`▶ ${gm("تابع","تابعي")} من حيث توقفت: <button class="chip" data-s="${cfg.last.s}" data-a="${cfg.last.a}">${S[cfg.last.s].n} · آية ${AR(cfg.last.a+1)}</button>`);
+ L.push(rem?`🎯 بقي ${AR(rem)} كلمة لبلوغ هدف اليوم.`:`✅ ${gm("أتممتَ","أتممتِ")} هدف اليوم، بارك الله فيك.`);
+ if(rows.length&&rows[0][1]<85)L.push(`🔎 ${gm("ركّز","ركّزي")} اليوم على حكم «${RD[rows[0][0]].n}» (دقتك فيه ${AR(rows[0][1])}٪): ${RD[rows[0][0]].t}`);
+ const top=Object.entries(ayw).sort((a,b)=>b[1]-a[1])[0];
+ if(top){const[a1,b1]=top[0].split(":");if(S[a1])L.push(`📖 أكثر آية تعثّرت فيها: <button class="chip" data-s="${a1}" data-a="${b1}">${S[a1].n} · آية ${AR(+b1+1)}</button>`)}
+ const wkTxt=wk.length||w1?`عدد الجلسات هذا الأسبوع: ${AR(wk.length)}، وعدد الكلمات: ${AR(w1)}${w0?` (${w1>=w0?"أكثر من":"أقل من"} الأسبوع الماضي بمقدار ${AR(Math.abs(w1-w0))})`:""}${avg!=null?`، ومتوسط الدقة: ${AR(avg)}٪`:""}.`:`${gm("لم تتلُ","لم تتلي")} هذا الأسبوع بعد. ابدأ بجلسة قصيرة اليوم.`.replace("ابدأ",gm("ابدأ","ابدئي"));
+ return `<div class="card fu"><h3 style="margin-top:0">🧑‍🏫 متابعة المعلم</h3><ul>${L.map(x=>`<li>${x}</li>`).join("")}</ul><p class="msg" style="margin:8px 0 0">${wkTxt}</p></div>`
+ +(rows.length?`<div class="card"><h3 style="margin-top:0">دقتك في أحكام التجويد</h3>${rows.map(([k,p,n])=>`<div class="tjr"><span>${RD[k].n}</span><div class="tjb"><i style="width:${p}%;background:${LG[k][1]}"></i></div><b>${AR(p)}٪</b><small>${AR(n)}</small></div>`).join("")}<p class="msg" style="margin:8px 0 0">تُحسب الدقة من الكلمات التي فيها حكم، بحسب ما سمعه التطبيق من تلاوتك. هذا تقدير تدريبي وليس بديلًا عن المعلّم.</p></div>`:"")}
+function learnVox(i){const w=words[i],h=heard[i];if(!w||!h||st[i]!=="wrong")return;
+ const l=vox[w.n]=vox[w.n]||[];if(!l.includes(h)&&l.length<6)l.push(h);sv("tilawati-vox",vox);
+ st[i]="ok";delete heard[i];hideFix();draw();syncVox();
+ if(cfg.teacher)say(`تمّ. تعلّمتُ نطقك لكلمة «${w.t}»، وسأقبلها منك في المرات القادمة.`)}
+function syncVox(){const n=Object.keys(vox).length,e=$("voxn");if(e)e.textContent=AR(n)}
 const actClick=e=>{const b=e.target.closest("[data-act]");if(!b)return;const a=+b.dataset.a;
+ if(b.dataset.act==="vox"){learnVox(a);return}
  if(b.dataset.act==="hear"){if(listening)endSession();$("prep").value="1";$("pcnt").value="1";pStart(a,cur)}else startFrom(cur,a)};
 $("tchr").onclick=actClick;$("fix").onclick=e=>{if(e.target.closest(".fxc")){hideFix();return}actClick(e)};
 function syncT(){[...$("sxs").children].forEach(b=>b.classList.toggle("on",+b.dataset.x===cfg.sx));[...$("gsel").children].forEach(b=>b.classList.toggle("on",b.dataset.g===(cfg.g||"m")));
@@ -347,7 +382,11 @@ $("tchc").onchange=e=>{cfg.teacher=e.target.checked;upd()};$("tvc").onchange=e=>
 $("fixc").onchange=e=>{cfg.fix=e.target.checked;if(!cfg.fix)hideFix();upd()};$("vibc").onchange=e=>{cfg.vib=e.target.checked;if(cfg.vib)vib(80);upd()};
 $("tchb").onclick=()=>{cfg.teacher=!cfg.teacher;upd()};
 $("mic").onclick=()=>{if(listening){endSession();draw()}else{ban.clear();pStop();told={};pend=new Set();tOk=0;tErr=0;start();
- if(cfg.teacher&&listening)say(pick(["يلا بينا، ابدأ بسم الله وأنا سامعك 🎙️",`اتفضل، أنا معاك. ${gm("خد","خدي")} نفس وابدأ.`]))}};
+ if(cfg.teacher&&listening){const wk=[...new Set(words.filter(w=>(weak[w.t]||0)>=2).map(w=>w.t))].slice(0,4);
+  say(pick([`بسم الله، ${gm("ابدأ","ابدئي")} التلاوة وأنا أسمعك 🎙️`,`أنا معك. ${gm("خذ","خذي")} نفسًا عميقًا و${gm("ابدأ","ابدئي")} على بركة الله.`])+(wk.length?` ${gm("انتبه","انتبهي")} إلى كلمات سبق أن أخطأت فيها: ${wk.map(x=>"«"+x+"»").join("، ")}.`:""))}}};
+$("lgs").onclick=e=>{const b=e.target.closest("button");if(b){cfg.lang=b.dataset.l;upd();[...$("lgs").children].forEach(x=>x.classList.toggle("on",x.dataset.l===cfg.lang))}};
+[...$("lgs").children].forEach(x=>x.classList.toggle("on",x.dataset.l===(cfg.lang||"ar-EG")));
+$("voxr").onclick=()=>{vox={};sv("tilawati-vox",vox);syncVox()};syncVox();
 syncT();
 // ---- قراءة المصحف + بيانات
 function pStart(a,s=cur){const c=$("pcnt").value;pl={s,a0:a,a1:c==="end"?S[s].a.length-1:Math.min(S[s].a.length-1,a+ +c-1)};$("pplay").textContent="⏸ إيقاف";pGo(a,1)}
@@ -363,9 +402,9 @@ function openReader(s,a){rs=s;rp=Math.floor((a||0)/RPG);renderMus();show("mus")}
 function renderMus(){const s=S[rs],n=s.a.length,lo=rp*RPG,hi=Math.min(n,lo+RPG);
  const aw=a=>{const t=s.a[a].split(" ");return t.map((w,k)=>{return `<span class="w">${cfg.tj?tjHtml(w,t[k+1]||"",t[k-1]||"",k===0):w}</span>`}).join(" ")+` <span class="num${bm.includes(rs+":"+a)?" bk":""}" data-a="${a}">${AR(a+1)}</span> `};
  let h=`<div class="card"><div class="mt">سورة ${s.n}</div><div class="msg" style="margin:2px 0 10px">${place(rs)} · ${AR(n)} آيات · الجزء ${AR(juzOf(rs,lo))}</div><div class="bar"><button class="btn main" id="mrec">🎙️ سمّع هذه السورة</button><button class="btn" id="mlis">🎧 استمع</button><button class="btn" id="mback">⬅ السور</button></div></div><div class="text mus" style="font-size:${cfg.fs}px">`;
- if(lo===0&&rs!==0&&rs!==8)h+=`<div class="bsm">${S[0].a[0]}</div>`;
+ h+=`<div class="pghead"><span>سورة ${s.n}</span><span>الجزء ${AR(juzOf(rs,lo))}</span></div>`;if(lo===0&&rs!==0&&rs!==8)h+=`<div class="bsm">${S[0].a[0]}</div>`;
  for(let a=lo;a<hi;a++)h+=aw(a);
- h+=`</div><div class="bar pg">${rp>0?'<button class="btn" id="mprev">السابق</button>':""}<span class="msg" style="margin:0">${AR(rp+1)} / ${AR(Math.ceil(n/RPG))}</span>${hi<n?'<button class="btn main" id="mnext">التالي</button>':""}</div>`;
+ h+=`<div class="pgfoot">${AR(rp+1)}</div></div>${cfg.tj?'<div class="legend">'+legendHtml()+"</div>":""}<div class="bar pg">${rp>0?'<button class="btn" id="mprev">السابق</button>':""}<span class="msg" style="margin:0">${AR(rp+1)} / ${AR(Math.ceil(n/RPG))}</span>${hi<n?'<button class="btn main" id="mnext">التالي</button>':""}</div>`;
  $("mus").innerHTML=h;$("mus").className=cfg.tj?"tjon":""}
 $("mus").onclick=e=>{const n=e.target.closest(".num");if(n){openAyah(+n.dataset.a,rs);return}const b=e.target.closest("button");if(!b)return;
  if(b.id==="mprev"){rp--;renderMus();window.scrollTo(0,0)}else if(b.id==="mnext"){rp++;renderMus();window.scrollTo(0,0)}
@@ -392,8 +431,8 @@ function syncDock(L,n){const e=$("errn");if(!e)return;e.textContent=AR(L.length)
 function gotoWord(i){const el=document.querySelector('#text .w[data-i="'+i+'"]');if(!el)return;el.scrollIntoView({block:"center",behavior:"smooth"});el.classList.add("pulse");setTimeout(()=>el.classList.remove("pulse"),2600)}
 function openErrs(){const L=errList();
  const it=L.map((i,k)=>{const w=words[i],r=w.r[0],d=r&&RD[r[0]];
-  return `<div class="erri" data-i="${i}"><span class="en">${AR(k+1)}</span><div class="eb"><div class="ew">${w.t}</div><small>آية ${AR(w.a+1)} · ${st[i]==="wrong"?"قلتها غلط"+(heard[i]?" (سمعتك: "+hw(heard[i])+")":""):"فاتتك"}</small>${d?`<div class="tad">🎯 ${d.n}: ${d.t}</div>`:""}</div><button class="chip" data-act="hear" data-a="${w.a}" aria-label="اسمع الآية">🔊</button></div>`}).join("");
- $("shc").innerHTML=`<h3 style="margin:0 0 10px">أخطاء التلاوة (${AR(L.length)})</h3>`+(it||'<p class="msg">ما فيش أخطاء لحد دلوقتي ✨</p>')+(L.length?'<p class="msg" style="margin:10px 0 0">اضغط على الخطأ لتشوف مكانه في الصفحة.</p>':"");
+  return `<div class="erri" data-i="${i}"><span class="en">${AR(k+1)}</span><div class="eb"><div class="ew">${w.t}</div><small>آية ${AR(w.a+1)} · ${st[i]==="wrong"?"قلتها غلط"+(heard[i]?" (سمعتك: "+hw(heard[i])+")":""):"فاتتك"}</small>${d?`<div class="tad">🎯 ${d.n}: ${d.t}</div>`:""}</div>${st[i]==="wrong"&&heard[i]?`<button class="chip" data-act="vox" data-a="${i}" aria-label="نطقتها صحيحة">✔</button>`:""}<button class="chip" data-act="hear" data-a="${w.a}" aria-label="اسمع الآية">🔊</button></div>`}).join("");
+ $("shc").innerHTML=`<h3 style="margin:0 0 10px">أخطاء التلاوة (${AR(L.length)})</h3>`+(it||'<p class="msg">لا توجد أخطاء حتى الآن ✨</p>')+(L.length?'<p class="msg" style="margin:10px 0 0">اضغط على الخطأ لتصل إلى موضعه في الصفحة.</p>':"");
  $("sheet").hidden=false}
 $("errb").onclick=openErrs;$("stE").onclick=openErrs;
 $("eyeb").onclick=()=>document.querySelector('#mode [data-m="'+(mode==="hide"?"read":"hide")+'"]').click();
@@ -402,5 +441,5 @@ setInterval(()=>{const t=$("tmr");if(!t)return;t.classList.toggle("on",listening
 const setNavH=()=>{const n=$("nav");document.documentElement.style.setProperty("--navh",((n&&n.offsetHeight)||58)+"px")};
 addEventListener("resize",setNavH);setNavH();setTimeout(setNavH,600);
 (window.QRAW?Promise.resolve(window.QRAW):fetch("quran-uthmani.txt").then(r=>{if(!r.ok)throw 0;return r.text()})).then(t=>{if(!importQ(t))throw 0;$("mic").disabled=false;fillSel();draw();renderDue();if($("v-lib").hidden===false)renderLib($("q").value)})
- .catch(()=>{$("text").innerHTML='<div class="empty">تعذّر تحميل نص المصحف. تأكد إن ملف quran-data.js موجود جنب index.html (ارفع كل الملفات في نفس المكان من غير فولدرات).</div>'});
+ .catch(()=>{$("text").innerHTML='<div class="empty">تعذّر تحميل نص المصحف. تأكد إن ملف quran-data.js موجود جنب index.html (ارفع كل الملفات في نفس المكان دون مجلدات).</div>'});
 if("serviceWorker"in navigator&&location.protocol.startsWith("http"))addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));

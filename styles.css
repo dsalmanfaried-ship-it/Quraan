@@ -193,3 +193,16 @@ body.errf::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:3
 .fix .fw{font-size:30px;line-height:1.5;margin:0 10px}
 .fix .tad{font-size:12px;padding:4px 10px;margin:2px 0 4px}
 .fix .chip{padding:4px 12px}
+
+/* ===== v7: شكل صفحة المصحف + إبراز الآية الحالية + متابعة المعلم ===== */
+:root{--mf:#5b9b49;--ca:#cfe3f3}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--mf:#4f8f3f;--ca:#1f3a55}}
+:root[data-theme="dark"]{--mf:#4f8f3f;--ca:#1f3a55}
+.w.ca{background:var(--ca);border-radius:4px}
+.text.mus{border:4px double var(--mf);outline:none;border-radius:4px;padding:12px 14px 8px;line-height:2.5}
+.pghead{display:flex;justify-content:space-between;align-items:center;margin:-2px -4px 10px;padding:4px 10px;border:1px solid var(--mf);border-radius:4px;font:600 14px "IBM Plex Sans Arabic",sans-serif;color:var(--mute);text-align:start;text-align-last:auto;line-height:1.6}
+.pgfoot{margin-top:6px;text-align:center;text-align-last:center;font:600 15px "IBM Plex Sans Arabic",sans-serif;color:var(--gold)}
+.fu ul{margin:6px 0 0;padding:0;list-style:none}.fu li{padding:7px 0;border-bottom:1px solid var(--line);line-height:1.8}.fu li:last-child{border:0}
+.tjr{display:grid;grid-template-columns:86px 1fr 44px 26px;gap:8px;align-items:center;margin:8px 0;font-size:14px}
+.tjb{height:9px;border-radius:5px;background:var(--hid);overflow:hidden}.tjb i{display:block;height:100%;border-radius:5px}
+.tjr small{color:var(--mute);text-align:end}
