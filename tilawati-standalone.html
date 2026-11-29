@@ -35,7 +35,7 @@ h1{font-size:22px;margin:4px 0 2px;color:var(--brand)}h3{margin:14px 0 6px;font-
 .empty{font-family:inherit;font-size:16px;line-height:1.8;color:var(--mute);padding:28px 8px}
 .w{padding:0 3px;border-radius:6px;transition:all .2s}.w.cur{background:var(--hid)}.w.ok{color:var(--ok)}
 .w.miss{color:var(--bad);text-decoration:underline wavy}
-.hide .w:not(.ok):not(.miss):not(.peek){filter:blur(8px);cursor:pointer}
+.hide .w:not(.ok):not(.miss):not(.wrong):not(.peek){filter:blur(8px);cursor:pointer}
 .num{font-size:20px;color:var(--brand);margin:0 4px}
 .res{font-size:18px;font-weight:700;text-align:center;margin-top:8px}
 .streak{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:14px}
@@ -216,7 +216,7 @@ const ld=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){retu
 const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const dk=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10),today=()=>dk(new Date());
 let cfg=Object.assign({theme:"auto",fs:30,goal:100,tj:true},ld("tilawati-cfg",{})),stats=ld("tilawati-stats",{days:{},total:0}),best=ld("tilawati-best",{}),weak=ld("tilawati-weak",{});
-let auto=true,locked=false,base=0,skipN=0,cur=0,ay=-1,words=[],st=[],ptr=0,mode="read",listening=false,rec=null,finals="",done=true;
+let auto=true,locked=false,base=0,skipN=0,cur=0,ay=-1,words=[],st=[],ptr=0,mode="read",listening=false,rec=null,finals="",finBase="",done=true;
 document.head.insertAdjacentHTML("beforeend","<style>"+Object.entries(LG).map(([k,v])=>`.tjon .t-${k}{border-bottom:3px solid ${v[1]}}`).join("")+"</style>");
 $("legend").innerHTML=Object.values(LG).map(v=>`<span style="border-bottom:3px solid ${v[1]}">${v[0]}</span>`).join("");
 // أحكام التجويد المبسّطة (تُستنتج من النص نفسه)
@@ -228,12 +228,14 @@ function load(i,keepAy,keepRec){if(!keepRec){endSession();stop();pStop(1)}cur=i;
  fillSel();st=words.map(()=>"");ptr=0;finals="";$("res").textContent="";$("msg").textContent="";$("mis").innerHTML="";draw();}
 function start(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
  if(!SR){$("msg").textContent="المتصفح لا يدعم التعرف على الصوت. افتح الرابط في Chrome أو Edge أو Safari.";return}
- if(auto){locked=false;words=[];skipN=0}base=auto?0:base;st=words.map(()=>"");ptr=base;finals="";done=false;$("res").textContent="";$("mis").innerHTML="";
+ if(auto){locked=false;words=[];skipN=0}base=auto?0:base;st=words.map(()=>"");ptr=base;finals="";finBase="";done=false;$("res").textContent="";$("mis").innerHTML="";
  rec=new SR();rec.lang="ar-SA";rec.continuous=true;rec.interimResults=true;
- rec.onresult=e=>{let it="";for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)finals+=" "+t;else it+=" "+t}
-  handle((finals+" "+it).trim().split(/\s+/))};
- rec.onerror=e=>{if(e.error==="not-allowed"||e.error==="service-not-allowed"){$("msg").textContent="لازم تسمح للمتصفح باستخدام الميكروفون، وافتح الصفحة في تبويب مستقل.";stop()}};
- rec.onend=()=>{if(listening){try{rec.start()}catch(e){}}};
+ rec.onresult=e=>{if(!listening)return;let f="",it="";for(let i=0;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)f+=" "+t;else it+=" "+t}
+  finals=(finBase+" "+f).trim();handle((finals+" "+it).trim().split(/\s+/))};
+ rec.onerror=e=>{if(e.error==="not-allowed"||e.error==="service-not-allowed"){$("msg").textContent="لازم تسمح للمتصفح باستخدام الميكروفون، وافتح الصفحة في تبويب مستقل.";stop()}
+  else if(e.error==="network"){$("msg").textContent="التعرّف على الصوت محتاج إنترنت. تأكد من الاتصال وجرّب تاني.";stop()}
+  else if(e.error==="audio-capture"){$("msg").textContent="مش لاقي ميكروفون شغّال على الجهاز.";stop()}};
+ rec.onend=()=>{if(listening){finBase=finals;try{rec.start()}catch(e){}}};
  try{rec.start();listening=true;$("mic").textContent="⏹️ إيقاف";$("mic").className="btn rec";$("msg").textContent=auto?"أنا أسمعك… ابدأ التلاوة من أي سورة.":"جارٍ الاستماع… ابدأ التلاوة.";draw()}catch(e){$("msg").textContent="تعذر تشغيل الميكروفون."}}
 function stop(){listening=false;try{rec&&rec.stop()}catch(e){}rec=null;$("mic").textContent="🎙️ ابدأ التلاوة";$("mic").className="btn main"}
 function streakN(){let s=0,d=new Date();if(!stats.days[dk(d)])d.setDate(d.getDate()-1);while(stats.days[dk(d)]){s++;d.setDate(d.getDate()-1)}return s}
@@ -252,7 +254,8 @@ $("lib").onclick=e=>{const b=e.target.closest(".li");if(!b)return;auto=false;[..
 $("th").onclick=e=>{const b=e.target.closest("button");if(b){cfg.theme=b.dataset.t;applyCfg()}};
 $("fsr").oninput=e=>{cfg.fs=+e.target.value;applyCfg()};$("gr").oninput=e=>{cfg.goal=+e.target.value;applyCfg()};$("tjc").onchange=e=>{cfg.tj=e.target.checked;applyCfg()};
 let wp=0;$("wipe").onclick=()=>{if(!wp){wp=1;$("wipe").textContent="اضغط مرة أخرى للتأكيد";return}
- stats={days:{},total:0};best={};weak={};["tilawati-stats","tilawati-best","tilawati-weak"].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});wp=0;$("wipe").textContent="تم المسح ✓";showStreak()};
+ stats={days:{},total:0};best={};weak={};rev={};hist=[];bm=[];ayw={};delete cfg.last;
+ ["tilawati-stats","tilawati-best","tilawati-weak","tilawati-rev","tilawati-hist","tilawati-bm","tilawati-ayw"].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});sv("tilawati-cfg",cfg);wp=0;$("wipe").textContent="تم المسح ✓";showStreak();renderDue();renderBmk()};
 // ===== v3: كل السور، مساعد التجويد، واجهة =====
 const NAMES="الفاتحة البقرة آل_عمران النساء المائدة الأنعام الأعراف الأنفال التوبة يونس هود يوسف الرعد إبراهيم الحجر النحل الإسراء الكهف مريم طه الأنبياء الحج المؤمنون النور الفرقان الشعراء النمل القصص العنكبوت الروم لقمان السجدة الأحزاب سبأ فاطر يس الصافات ص الزمر غافر فصلت الشورى الزخرف الدخان الجاثية الأحقاف محمد الفتح الحجرات ق الذاريات الطور النجم القمر الرحمن الواقعة الحديد المجادلة الحشر الممتحنة الصف الجمعة المنافقون التغابن الطلاق التحريم الملك القلم الحاقة المعارج نوح الجن المزمل المدثر القيامة الإنسان المرسلات النبأ النازعات عبس التكوير الانفطار المطففين الانشقاق البروج الطارق الأعلى الغاشية الفجر البلد الشمس الليل الضحى الشرح التين العلق القدر البينة الزلزلة العاديات القارعة التكاثر العصر الهمزة الفيل قريش الماعون الكوثر الكافرون النصر المسد الإخلاص الفلق الناس".split(" ").map(s=>s.replace("_"," "));
 const RD={
@@ -358,7 +361,7 @@ function endSession(){if(done)return;done=true;stop();const at=ptr-base;if(at<=0
  stats.days[today()]=(stats.days[today()]||0)+ok;stats.total+=ok;sv("tilawati-stats",stats);
  words.forEach((w,i)=>{if(st[i]==="miss"||st[i]==="wrong"){weak[w.t]=(weak[w.t]||0)+1;bad.push(i);const k=cur+":"+w.a;ayw[k]=(ayw[k]||0)+1}});sv("tilawati-weak",weak);sv("tilawati-ayw",ayw);
  hist.unshift({d:today(),n:nm,s:cur,a:words[base].a,acc,w:at});hist.length=Math.min(hist.length,30);sv("tilawati-hist",hist);
- if(at>=Math.min(words.length-base,6)){const k=nm+"|"+(ay>=0?ay:-1),b=acc>=90?Math.min(((rev[k]||{}).b||0)+1,4):0,d=new Date();d.setDate(d.getDate()+[1,3,7,14,30][b]);rev[k]={b,d:dk(d)};sv("tilawati-rev",rev)}
+ if(at>=Math.min(words.length-base,6)){const k=nm+"|"+(ay>=0?ay:-1),b=acc>=90?Math.min((rev[k]?rev[k].b:-1)+1,4):0,d=new Date();d.setDate(d.getDate()+[1,3,7,14,30][b]);rev[k]={b,d:dk(d)};sv("tilawati-rev",rev)}
  cfg.last={s:cur,a:words[Math.min(ptr,words.length-1)].a};sv("tilawati-cfg",cfg);
  $("res").textContent=full&&acc===100?`ما شاء الله! تلاوة كاملة بدقة ${AR(acc)}٪ 🌟`:`${full?"انتهت التلاوة":"توقفت"} – الدقة ${AR(acc)}٪`;
  if(full&&ay<0&&base===0&&(best[nm]==null||acc>best[nm])){best[nm]=acc;sv("tilawati-best",best)}
@@ -460,7 +463,8 @@ function tEnd(acc,full,bad){if(!cfg.teacher)return;const ays=[...new Set(bad.map
  else if(acc>=70)t=pick([`كويس، دقتك ${AR(acc)}٪. الحفظ محتاج مراجعة شوية على الآيات اللي غلطت فيها.`,`ماشي الحال، بس لسه محتاج تثبيت. ${gm("اسمع","اسمعي")} الآيات دي من القارئ وكرّرها كام مرة.`]);
  else t=pick([`ولا يهمك، الحفظ بياخد وقت وصبر. ${gm("ابدأ","ابدأي")} آية آية و${gm("اسمعها","اسمعيها")} من القارئ وكرّرها معاه.`,`مش مشكلة خالص، دي بداية. ${gm("خد","خدي")} الآيات واحدة واحدة ونثبتها سوا.`]);
  const msg=t+(ays.length?` الآيات اللي محتاجة مراجعة: ${ays.slice(0,5).map(a=>AR(a+1)).join("، ")}.`:"");
- say(msg,ays.slice(0,2).flatMap(a=>[["hear",a,`🔊 آية ${AR(a+1)}`],["redo",a,`🔁 راجع آية ${AR(a+1)}`]]).concat([]).length?ays.slice(0,2).flatMap(a=>[["hear",a,`🔊 آية ${AR(a+1)}`],["redo",a,`🔁 راجع آية ${AR(a+1)}`]]):null);
+ const acts=ays.slice(0,2).flatMap(a=>[["hear",a,`🔊 آية ${AR(a+1)}`],["redo",a,`🔁 راجع آية ${AR(a+1)}`]]);
+ say(msg,acts.length?acts:null);
  if(cfg.tv&&window.speechSynthesis){try{const u=new SpeechSynthesisUtterance(t.replace(/[«»]/g,""));u.lang="ar-EG";speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}}
 $("tchr").onclick=e=>{const b=e.target.closest("[data-act]");if(!b)return;const a=+b.dataset.a;
  if(b.dataset.act==="hear"){if(listening)endSession();$("prep").value="1";$("pcnt").value="1";pStart(a,cur)}else startFrom(cur,a)};
@@ -509,8 +513,8 @@ function show(v){if(listening&&v!=="rec")endSession();["rec","lib","mus","tj","p
 $("lib").onclick=e=>{const b=e.target.closest(".li");if(b)openReader(+b.dataset.i)};
 $("bmk").onclick=e=>{const b=e.target.closest("[data-s]");if(b)openReader(+b.dataset.s,+b.dataset.a)};
 applyCfg();
-(window.QRAW?Promise.resolve(window.QRAW):fetch("data/quran-uthmani.txt").then(r=>{if(!r.ok)throw 0;return r.text()})).then(t=>{if(!importQ(t))throw 0;$("mic").disabled=false;fillSel();draw();renderDue();if($("v-lib").hidden===false)renderLib($("q").value)})
- .catch(()=>{$("text").innerHTML='<div class="empty">تعذّر تحميل نص المصحف. تأكد إن ملف data/quran-data.js موجود جنب index.html (ارفع كل الملفات كما هي).</div>'});
+(window.QRAW?Promise.resolve(window.QRAW):fetch("quran-uthmani.txt").then(r=>{if(!r.ok)throw 0;return r.text()})).then(t=>{if(!importQ(t))throw 0;$("mic").disabled=false;fillSel();draw();renderDue();if($("v-lib").hidden===false)renderLib($("q").value)})
+ .catch(()=>{$("text").innerHTML='<div class="empty">تعذّر تحميل نص المصحف. تأكد إن ملف quran-data.js موجود جنب index.html (ارفع كل الملفات في نفس المكان من غير فولدرات).</div>'});
 if("serviceWorker"in navigator&&location.protocol.startsWith("http"))addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 </script>
 </body>

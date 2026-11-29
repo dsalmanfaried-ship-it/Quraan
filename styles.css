@@ -22,7 +22,7 @@ h1{font-size:22px;margin:4px 0 2px;color:var(--brand)}h3{margin:14px 0 6px;font-
 .empty{font-family:inherit;font-size:16px;line-height:1.8;color:var(--mute);padding:28px 8px}
 .w{padding:0 3px;border-radius:6px;transition:all .2s}.w.cur{background:var(--hid)}.w.ok{color:var(--ok)}
 .w.miss{color:var(--bad);text-decoration:underline wavy}
-.hide .w:not(.ok):not(.miss):not(.peek){filter:blur(8px);cursor:pointer}
+.hide .w:not(.ok):not(.miss):not(.wrong):not(.peek){filter:blur(8px);cursor:pointer}
 .num{font-size:20px;color:var(--brand);margin:0 4px}
 .res{font-size:18px;font-weight:700;text-align:center;margin-top:8px}
 .streak{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:14px}
